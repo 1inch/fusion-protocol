@@ -10,6 +10,7 @@ module.exports = {
     WETH: constants.weth || {},
     ROUTER_V6_ADDRESS: constants.routerV6Address || {},
     ST1INCH_ADDR: constants.st1inchAddr || {},
+    SHARE_POD_GAS_LIMIT: constants.sharePodGasLimit || {},
     DAO_ADDRESS: constants.daoAddress || {},
     POWER_POD_ADDRESS: constants.powerPodAddress || {},
     WHITELIST_REGISTRY_ADDRESS: constants.whitelistRegistryAddress || {},

@@ -8,6 +8,7 @@ const PERCENTAGE_THRESHOLD = 1000; // 10%
 const RESOLVER_BALANCE = ether('0.1');
 const WHITELIST_LIMIT = Math.floor(BASIS_POINTS / PERCENTAGE_THRESHOLD);
 const MINT_COEFFICIENTS = [20, 26, 1, 5, 15, 1, 10, 1, 20, 1];
+const SHARE_POD_GAS_LIMIT = 140_000;
 
 describe('WhitelistRegistry', function () {
     async function expectAddrsInWhitelist(whitelistRegistry, accounts, indexFrom, indexTo, except = []) {
@@ -24,7 +25,7 @@ describe('WhitelistRegistry', function () {
     async function initContracts() {
         const accounts = await ethers.getSigners();
         const st1inch = await deployContract('St1inch', [constants.ZERO_ADDRESS, expBase, accounts[0]]);
-        const rewardableDelegationPod = await deployContract('PowerPodMock', ['reward1INCH', 'reward1INCH', st1inch]);
+        const rewardableDelegationPod = await deployContract('PowerPodMock', ['reward1INCH', 'reward1INCH', st1inch, SHARE_POD_GAS_LIMIT]);
         const whitelistRegistry = await deployContract('WhitelistRegistry', [rewardableDelegationPod, PERCENTAGE_THRESHOLD]);
         return {
             contracts: { rewardableDelegationPod, whitelistRegistry },

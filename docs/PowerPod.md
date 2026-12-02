@@ -6,14 +6,14 @@ The contract combines farming and delegation features of pods with voting power 
 _Limits pods number and the gas usage per pod._
 
 ### Functions list
-- [constructor(name_, symbol_, st1inch) public](#constructor)
+- [constructor(name_, symbol_, st1inch, sharePodGasLimit) public](#constructor)
 - [votingPowerOf(account) external](#votingpowerof)
 
 ### Functions
 ### constructor
 
 ```solidity
-constructor(string name_, string symbol_, contract ISt1inch st1inch) public
+constructor(string name_, string symbol_, contract ISt1inch st1inch, uint256 sharePodGasLimit) public
 ```
 
 ### votingPowerOf

@@ -15,6 +15,7 @@ OPS_MINT_TO := $(subst ",,$(OPS_MINT_TO))
 OPS_MINT_TOKEN_ID := $(subst ",,$(OPS_MINT_TOKEN_ID))
 OPS_CONTRACT_ADDRESS := $(subst ",,$(OPS_CONTRACT_ADDRESS))
 OPS_NEW_OWNER := $(subst ",,$(OPS_NEW_OWNER))
+OPS_SHARE_POD_GAS_LIMIT := $(subst ",,$(OPS_SHARE_POD_GAS_LIMIT))
 
 CURRENT_DIR := $(shell pwd)
 
@@ -95,7 +96,8 @@ validate-power-pod:
 		@{ \
 		$(MAKE) validate-base || exit 1; \
 		$(MAKE) ID=OPS_ST1INCH_ADDRESS validate || exit 1; \
-		$(MAKE) process-st1inch || exit 1; \
+		$(MAKE) ID=OPS_SHARE_POD_GAS_LIMIT validate || exit 1; \
+		$(MAKE) process-st1inch process-share-pod-gas-limit || exit 1; \
 		}
 
 validate-whitelist-registry:
@@ -180,6 +182,9 @@ process-weth:
 
 process-st1inch:
 		@$(MAKE) OPS_GEN_KEY='st1inchAddr' OPS_GEN_VAL='$(OPS_ST1INCH_ADDRESS)' upsert-constant
+
+process-share-pod-gas-limit:
+		@$(MAKE) OPS_GEN_KEY='sharePodGasLimit' OPS_GEN_VAL='$(OPS_SHARE_POD_GAS_LIMIT)' upsert-constant
 
 process-power-pod:
 		@$(MAKE) OPS_GEN_KEY='powerPodAddress' OPS_GEN_VAL='$(OPS_POWER_POD_ADDRESS)' upsert-constant
@@ -343,6 +348,7 @@ help:
 	@echo "  process-router-v6          Update router V6 address constant"
 	@echo "  process-weth               Update WETH address constant"
 	@echo "  process-st1inch            Update st1INCH address constant"
+	@echo "  process-share-pod-gas-limit Update PowerPod share pod gas limit constant"
 	@echo "  process-power-pod          Update PowerPod address constant"
 	@echo "  process-dao                Update DAO address constant"
 	@echo "  process-whitelist-registry Update WhitelistRegistry address constant"
@@ -367,4 +373,4 @@ help:
 	@echo "  help                       Show this help message"
 
 
-.PHONY: help deploy-access-token deploy-settlement deploy-power-pod deploy-whitelist-registry deploy-crosschain-whitelist deploy-resolver-metadata deploy-impl validate-base validate-access-token validate-settlement validate-power-pod validate-whitelist-registry validate-crosschain-whitelist validate-resolver-metadata validate-mint-kyc validate-transfer-ownership process-access-token-owner process-access-token-salt process-access-token-address process-settlement-owner process-settlement-salt process-router-v6 process-weth process-st1inch process-power-pod process-dao process-whitelist-registry process-create3-deployer process-mint-to process-mint-token-id process-contract-address process-new-owner upsert-constant deploy-skip-all deploy-skip deploy-noskip install install-utils install-dependencies clean get get-outputs validate mint-kyc mint-kyc-impl transfer-ownership transfer-ownership-impl
+.PHONY: help deploy-access-token deploy-settlement deploy-power-pod deploy-whitelist-registry deploy-crosschain-whitelist deploy-resolver-metadata deploy-impl validate-base validate-access-token validate-settlement validate-power-pod validate-whitelist-registry validate-crosschain-whitelist validate-resolver-metadata validate-mint-kyc validate-transfer-ownership process-access-token-owner process-access-token-salt process-access-token-address process-settlement-owner process-settlement-salt process-router-v6 process-weth process-st1inch process-share-pod-gas-limit process-power-pod process-dao process-whitelist-registry process-create3-deployer process-mint-to process-mint-token-id process-contract-address process-new-owner upsert-constant deploy-skip-all deploy-skip deploy-noskip install install-utils install-dependencies clean get get-outputs validate mint-kyc mint-kyc-impl transfer-ownership transfer-ownership-impl

@@ -14,10 +14,9 @@ import { VotingPowerCalculator } from "@1inch/st1inch/contracts/helpers/VotingPo
  */
 contract PowerPod is FarmingDelegationPlugin, VotingPowerCalculator, IVotable {
     uint256 private constant _MAX_SHARE_PODS = 3;
-    uint256 private constant _SHARE_POD_GAS_LIMIT = 140_000;
 
-    constructor(string memory name_, string memory symbol_, ISt1inch st1inch)
-        FarmingDelegationPlugin(name_, symbol_, st1inch, _MAX_SHARE_PODS, _SHARE_POD_GAS_LIMIT)
+    constructor(string memory name_, string memory symbol_, ISt1inch st1inch, uint256 sharePodGasLimit)
+        FarmingDelegationPlugin(name_, symbol_, st1inch, _MAX_SHARE_PODS, sharePodGasLimit)
         VotingPowerCalculator(st1inch.EXP_BASE(), st1inch.ORIGIN())
     {}
 

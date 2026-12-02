@@ -22,7 +22,12 @@ module.exports = async ({ getNamedAccounts, deployments }) => {
 
     await deployAndGetContract({
         contractName: 'PowerPod',
-        constructorArgs: ['Delegated st1INCH', 'dst1INCH', constants.ST1INCH_ADDR[chainId]],
+        constructorArgs: [
+            'Delegated st1INCH',
+            'dst1INCH',
+            constants.ST1INCH_ADDR[chainId],
+            constants.SHARE_POD_GAS_LIMIT[chainId],
+        ],
         deployments,
         deployer,
         skipVerify: process.env.OPS_SKIP_VERIFY === 'true',

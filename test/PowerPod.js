@@ -6,6 +6,7 @@ const { expBase } = require('./helpers/fusionUtils');
 const COMMON_LOCK_DURATION = time.duration.days('40');
 const MAX_WHITELISTED = 3;
 const BALANCE_THRESHOLD = 1000; // 10%
+const SHARE_POD_GAS_LIMIT = 140_000;
 
 describe('PowerPod', function () {
     const stakeAndRegisterInDelegation = async (st1inch, delegation, user, amount, userIndex) => {
@@ -33,7 +34,7 @@ describe('PowerPod', function () {
         await oneInch.approve(st1inch, ether('100'));
         await oneInch.connect(alice).approve(st1inch, ether('100'));
 
-        const delegation = await deployContract('PowerPod', ['PowerPod', 'PP', st1inch]);
+        const delegation = await deployContract('PowerPod', ['PowerPod', 'PP', st1inch, SHARE_POD_GAS_LIMIT]);
 
         const whitelistRegistry = await deployContract('WhitelistRegistry', [delegation, BALANCE_THRESHOLD]);
         // fill all whitelist into WhitelistRegistry
@@ -50,6 +51,15 @@ describe('PowerPod', function () {
             accounts: { owner, alice, whitelistedUser1, clearAddress },
         };
     }
+
+    describe('Share pod gas limit', function () {
+        it('should be passed to delegated share tokens', async function () {
+            const { contracts: { delegation }, accounts: { owner } } = await loadFixture(initContracts);
+            const delegatedShare = await ethers.getContractAt('DelegatedShare', await delegation.registration(owner));
+            expect(await delegation.SHARE_PLUGIN_GAS_LIMIT()).to.equal(SHARE_POD_GAS_LIMIT);
+            expect(await delegatedShare.PLUGIN_CALL_GAS_LIMIT()).to.equal(SHARE_POD_GAS_LIMIT);
+        });
+    });
 
     describe('Should calculate voting power', function () {
         it('for account with 0 balance', async function () {

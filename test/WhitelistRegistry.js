@@ -7,6 +7,7 @@ const THRESHOLD = ether('1');
 const VOTING_POWER_THRESHOLD = THRESHOLD * 2n;
 const WHITELIST_LIMIT = 10;
 const WHITELIST_SIZE = WHITELIST_LIMIT / 5;
+const SHARE_POD_GAS_LIMIT = 140_000;
 
 describe('WhitelistRegistry', function () {
     let addrs;
@@ -21,7 +22,7 @@ describe('WhitelistRegistry', function () {
 
     async function initContracts() {
         const PowerPodMock = await ethers.getContractFactory('PowerPodMock');
-        const rewardableDelegationPod = await PowerPodMock.deploy('reward1INCH', 'reward1INCH', st1inch.address);
+        const rewardableDelegationPod = await PowerPodMock.deploy('reward1INCH', 'reward1INCH', st1inch.address, SHARE_POD_GAS_LIMIT);
         await rewardableDelegationPod.deployed();
         const WhitelistRegistry = await ethers.getContractFactory('WhitelistRegistry');
         const whitelistRegistry = await WhitelistRegistry.deploy(

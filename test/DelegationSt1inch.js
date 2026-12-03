@@ -8,6 +8,7 @@ describe('Delegation st1inch', function () {
     let accounts;
     const threshold = ether('0.05');
     const MAX_WHITELISTED = 3;
+    const SHARE_POD_GAS_LIMIT = 140_000;
     const commonLockDuration = time.duration.days('40');
 
     const stakeAndRegisterInDelegation = async (st1inch, delegation, user, amount, userIndex) => {
@@ -36,7 +37,7 @@ describe('Delegation st1inch', function () {
         await oneInch.connect(addr1).approve(st1inch.address, ether('100'));
 
         const PowerPod = await ethers.getContractFactory('PowerPod');
-        const delegation = await PowerPod.deploy('PowerPod', 'PP', st1inch.address);
+        const delegation = await PowerPod.deploy('PowerPod', 'PP', st1inch.address, SHARE_POD_GAS_LIMIT);
         await delegation.deployed();
         const WhitelistRegistry = await ethers.getContractFactory('WhitelistRegistry');
         const whitelistRegistry = await WhitelistRegistry.deploy(delegation.address, threshold, MAX_WHITELISTED);
@@ -57,6 +58,16 @@ describe('Delegation st1inch', function () {
         accounts = await ethers.getSigners();
         addr = accounts[0];
         addr1 = accounts[1];
+    });
+
+    describe('Share pod gas limit', function () {
+        it('should be passed to delegated share tokens', async function () {
+            const { delegation } = await loadFixture(initContracts);
+            const DelegatedShare = await ethers.getContractFactory('DelegatedShare');
+            const delegatedShare = await DelegatedShare.attach(await delegation.registration(addr.address));
+            expect(await delegation.sharePodGasLimit()).to.equal(SHARE_POD_GAS_LIMIT);
+            expect(await delegatedShare.podCallGasLimit()).to.equal(SHARE_POD_GAS_LIMIT);
+        });
     });
 
     describe('For add to whitelist', function () {

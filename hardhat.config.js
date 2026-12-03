@@ -12,11 +12,35 @@ const { networks, etherscan } = require('./hardhat.networks');
 module.exports = {
     etherscan,
     solidity: {
-        version: '0.8.17',
-        settings: {
-            optimizer: {
-                enabled: true,
-                runs: 1000000,
+        compilers: [
+            {
+                version: '0.8.17',
+                settings: {
+                    optimizer: {
+                        enabled: true,
+                        runs: 1000000,
+                    },
+                },
+            },
+        ],
+        overrides: {
+            'contracts/PowerPod.sol': {
+                version: '0.8.17',
+                settings: {
+                    optimizer: {
+                        enabled: true,
+                        runs: 10000,
+                    },
+                },
+            },
+            'contracts/mocks/PowerPodMock.sol': {
+                version: '0.8.17',
+                settings: {
+                    optimizer: {
+                        enabled: true,
+                        runs: 10000,
+                    },
+                },
             },
         },
     },

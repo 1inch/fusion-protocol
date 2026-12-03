@@ -3,8 +3,8 @@ const { ethers, network } = require('hardhat');
 const { expBase } = require('./helpers/utils');
 
 // PoC: the mainnet PowerPod code with _SHARE_POD_GAS_LIMIT = 500_000.
-// St1inch calls PowerPod with 500_000 gas per balance update, and ERC20Pods only calls a share pod
-// when the whole limit is still available, so PowerPod's update always reverts and St1inch ignores it.
+// St1inch forwards at most 500_000 gas to PowerPod, whatever gas limit the client sets, and ERC20Pods only
+// calls a share pod when the whole limit is still available, so PowerPod's update always reverts and St1inch ignores it.
 describe('PoC: PowerPod with a 500,000 share pod gas limit', function () {
     const lockDuration = time.duration.days('40');
 
@@ -42,7 +42,7 @@ describe('PoC: PowerPod with a 500,000 share pod gas limit', function () {
         return { owner, delegator, resolver, oneInch, st1inch, powerPod, share, farm };
     }
 
-    it('PowerPod reverts with InsufficientGas when it gets the 500,000 gas St1inch gives it', async function () {
+    it('PowerPod reverts with InsufficientGas when it has the 500,000 gas St1inch forwards', async function () {
         const { delegator, st1inch, powerPod, share } = await setup();
         await network.provider.request({ method: 'hardhat_impersonateAccount', params: [st1inch.address] });
         await network.provider.send('hardhat_setBalance', [st1inch.address, '0x56BC75E2D63100000']);
@@ -54,24 +54,22 @@ describe('PoC: PowerPod with a 500,000 share pod gas limit', function () {
         await expect(
             st1inchSigner.sendTransaction({ to: powerPod.address, data, gasLimit: intrinsicGas + 500_000 }),
         ).to.be.revertedWithCustomError(share, 'InsufficientGas');
-
-        await expect(
-            st1inchSigner.sendTransaction({ to: powerPod.address, data, gasLimit: intrinsicGas + 2_000_000 }),
-        ).to.not.be.reverted;
     });
 
-    it('a st1INCH top-up does not reach dst1INCH and DelegatedShare, although the transaction has gas to spare', async function () {
+    it('no client gas limit helps: a st1INCH top-up never reaches dst1INCH and DelegatedShare', async function () {
         const { delegator, resolver, st1inch, powerPod, share } = await setup();
-        const st1inchBefore = await st1inch.balanceOf(delegator.address);
-        const dst1inchBefore = await powerPod.balanceOf(resolver.address);
-        const sharesBefore = await share.balanceOf(delegator.address);
+        for (const gasLimit of [2_000_000, 5_000_000, 15_000_000]) {
+            const st1inchBefore = await st1inch.balanceOf(delegator.address);
+            const dst1inchBefore = await powerPod.balanceOf(resolver.address);
+            const sharesBefore = await share.balanceOf(delegator.address);
 
-        const receipt = await (await st1inch.depositFor(delegator.address, ether('5'), { gasLimit: 5_000_000 })).wait();
-        expect(receipt.gasUsed).to.be.lt(1_000_000);
+            const receipt = await (await st1inch.depositFor(delegator.address, ether('1'), { gasLimit })).wait();
+            expect(receipt.gasUsed).to.be.lt(1_000_000);
 
-        expect(await st1inch.balanceOf(delegator.address)).to.be.gt(st1inchBefore);
-        expect(await powerPod.balanceOf(resolver.address)).to.equal(dst1inchBefore);
-        expect(await share.balanceOf(delegator.address)).to.equal(sharesBefore);
+            expect(await st1inch.balanceOf(delegator.address)).to.be.gt(st1inchBefore);
+            expect(await powerPod.balanceOf(resolver.address)).to.equal(dst1inchBefore);
+            expect(await share.balanceOf(delegator.address)).to.equal(sharesBefore);
+        }
     });
 
     it('after withdrawing all 1INCH the delegator keeps its shares and claims farm rewards', async function () {

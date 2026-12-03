@@ -82,7 +82,7 @@ module.exports = async ({ getNamedAccounts, deployments }) => {
 
     const delegation = await idempotentDeployGetContract(
         'PowerPod',
-        ['Delegated st1INCH', 'dst1INCH', st1inch.address, process.env.OPS_SHARE_POD_GAS_LIMIT],
+        ['Delegated st1INCH', 'dst1INCH', st1inch.address],
         deployments,
         deployer,
         'PowerPod',

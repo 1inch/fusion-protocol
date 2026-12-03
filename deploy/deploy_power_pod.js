@@ -7,17 +7,12 @@ module.exports = async ({ getNamedAccounts, deployments }) => {
     console.log('running deploy script');
     console.log('network id ', chainId);
 
-    const sharePodGasLimit = process.env.OPS_SHARE_POD_GAS_LIMIT;
-    if (!sharePodGasLimit) {
-        throw new Error('OPS_SHARE_POD_GAS_LIMIT is not set');
-    }
-
     const { deployer } = await getNamedAccounts();
     const st1inch = await deployments.get('St1inch');
 
     await idempotentDeployGetContract(
         'PowerPod',
-        ['Delegated st1INCH', 'dst1INCH', st1inch.address, sharePodGasLimit],
+        ['Delegated st1INCH', 'dst1INCH', st1inch.address],
         deployments,
         deployer,
         'PowerPodV2',

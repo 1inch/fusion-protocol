@@ -59,6 +59,28 @@ describe('Delegation st1inch', function () {
         addr1 = accounts[1];
     });
 
+    describe('Share pod limits', function () {
+        it('should be passed to delegated share tokens', async function () {
+            const { delegation } = await loadFixture(initContracts);
+            const DelegatedShare = await ethers.getContractFactory('DelegatedShare');
+            const delegatedShare = await DelegatedShare.attach(await delegation.registration(addr.address));
+            expect(await delegation.maxSharePods()).to.equal(1);
+            expect(await delegation.sharePodGasLimit()).to.equal(225_000);
+            expect(await delegatedShare.podsLimit()).to.equal(1);
+            expect(await delegatedShare.podCallGasLimit()).to.equal(225_000);
+        });
+
+        it('should not allow a second share pod', async function () {
+            const { delegation } = await loadFixture(initContracts);
+            const DelegatedShare = await ethers.getContractFactory('DelegatedShare');
+            const delegatedShare = await DelegatedShare.attach(await delegation.registration(addr.address));
+            await expect(delegatedShare.addPod(addr1.address)).to.be.revertedWithCustomError(
+                delegatedShare,
+                'PodsLimitReachedForAccount',
+            );
+        });
+    });
+
     describe('For add to whitelist', function () {
         const depositAndDelegateTo = async (st1inch, delegation, from, to, amount, duration = commonLockDuration) => {
             await st1inch.connect(from).deposit(amount, duration);

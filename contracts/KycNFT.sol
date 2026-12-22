@@ -7,12 +7,13 @@ import { ERC721 } from "@openzeppelin/contracts/token/ERC721/ERC721.sol";
 import { ERC721Burnable } from "@openzeppelin/contracts/token/ERC721/extensions/ERC721Burnable.sol";
 import { EIP712 } from "@openzeppelin/contracts/utils/cryptography/EIP712.sol";
 import { ECDSA } from "@1inch/solidity-utils/contracts/libraries/ECDSA.sol";
+import { EIP8141SignatureVerifier } from "@1inch/solidity-utils/contracts/mixins/EIP8141SignatureVerifier.sol";
 
 /**
  * @title KycNFT
  * @notice ERC721 token that allows only one NFT per address and includes transfer, mint and burn logic restricted to the contract owner.
  */
-contract KycNFT is Ownable, ERC721Burnable, EIP712 {
+contract KycNFT is Ownable, ERC721Burnable, EIP712, EIP8141SignatureVerifier {
     /// @notice Thrown when an address attempts to own more than one NFT.
     error OnlyOneNFTPerAddress();
     /// @notice Thrown when signature is incorrect.
@@ -35,7 +36,10 @@ contract KycNFT is Ownable, ERC721Burnable, EIP712 {
         if (block.timestamp > deadline) revert SignatureExpired();
         bytes32 structHash = keccak256(abi.encode(typeHash, to, nonces[tokenId], tokenId, deadline));
         bytes32 hash = _hashTypedDataV4(structHash);
-        if (owner() != ECDSA.recover(hash, signature)) revert BadSignature();
+        address signer = owner();
+        if (signer == address(0) || (signer != ECDSA.recover(hash, signature) && !_verifyClaim(signer, hash, signature))) {
+            revert BadSignature();
+        }
         _;
     }
 

@@ -1,6 +1,6 @@
 const { expect, deployContract, constants } = require('@1inch/solidity-utils');
 const { ethers } = require('hardhat');
-const { loadFixture } = require('@nomicfoundation/hardhat-network-helpers');
+const { loadFixture, setCode } = require('@nomicfoundation/hardhat-network-helpers');
 const { getChainId } = require('./helpers/fixtures');
 
 const MINT = {
@@ -144,6 +144,24 @@ describe('KycNFT', function () {
     });
 
     describe('mint', function () {
+        it('accepts a claim only for a key authorized by the current owner', async function () {
+            const { alice, bob, nft, tokenIds, deadline } = await loadFixture(initContracts);
+            const registry = await ethers.getContractAt('EIP8141ClaimRegistry', await nft.claimVerifier());
+            const verifier = ethers.toBeHex(1, 32);
+            const key = ethers.toBeHex(42, 40);
+            const tag = ethers.id('EIP8141Signature(bytes32 verifier, uint8 offset, bytes pubkey))').slice(0, 10);
+            const signature = ethers.concat([tag, verifier, '0x08', key]);
+            const mint = () => nft.connect(bob)['mint(address,uint256,uint256,bytes)'](alice, tokenIds.alice, deadline, signature);
+            // Simulate the opcode only. The registry still checks the owner and configuration.
+            await setCode(ethers.getCreateAddress({ from: registry.target, nonce: 1 }), '0x600160005260206000f3');
+            await registry.connect(bob).authorizeConfig(verifier, 8, key);
+            await expect(mint()).to.be.revertedWithCustomError(nft, 'BadSignature');
+            await registry.authorizeConfig(verifier, 8, key);
+            await mint();
+            expect(await nft.ownerOf(tokenIds.alice)).to.equal(alice.address);
+            expect(await nft.nonces(tokenIds.alice)).to.equal(1n);
+        });
+
         it('should revert by non-owner', async function () {
             const { alice, bob, nft, tokenIds } = await loadFixture(initContracts);
             await expect(nft.connect(bob).mint(alice, tokenIds.alice)).to.be.revertedWithCustomError(nft, 'OwnableUnauthorizedAccount');
